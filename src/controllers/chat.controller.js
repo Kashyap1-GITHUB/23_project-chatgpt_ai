@@ -1,0 +1,38 @@
+const chatmodel = require("../models/chat.model");
+
+async function chat(req, res) {
+    try {
+        const user = req.user
+        const userId = req.userId
+        const { title } = req.body;
+
+        if (!title) {
+            return res.status(404).json({
+                message:"Resource does not exist"
+            })
+        }
+
+        const chatTitle = await chatmodel.create({
+            title: title,
+            user: {
+                _id: userId
+            }
+        })
+
+        res.status(201).json({
+            message: "New resource created",
+            createtitle: chatTitle
+        })
+
+    } catch (error) {
+        return res.status(409).json({
+            message: "Request conflicts with current resource state",
+            error: error.message,
+        });
+    }
+
+}
+
+module.exports = {
+    chat
+}
