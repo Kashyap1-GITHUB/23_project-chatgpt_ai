@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const authmodel = require("../models/auth.model");
+const usermodel = require("../models/auth.model");
 
 async function authuser(req, res, next) {
     try {
@@ -14,7 +14,7 @@ async function authuser(req, res, next) {
         const data = jwt.verify(token, process.env.JWT_SECRET)
 
 
-        const user = await authmodel.findOne({
+        const user = await usermodel.findOne({
             _id: data.id
         })
 

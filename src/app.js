@@ -5,7 +5,6 @@ const authroute = require('./routes/auth.route');
 const chatroute = require('./routes/chat.route');
 
 
-
 app.use(express.json());
 app.use(cookieParser())
 

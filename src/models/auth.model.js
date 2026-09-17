@@ -18,6 +18,6 @@ const authschema = new mongoose.Schema({
 });
 
 
-const authmodel = mongoose.model('user',authschema);
+const usermodel = mongoose.model('user',authschema);
 
-module.exports = authmodel
+module.exports = usermodel

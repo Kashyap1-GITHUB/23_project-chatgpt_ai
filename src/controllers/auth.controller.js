@@ -1,6 +1,7 @@
-const authmodel = require("../models/auth.model");
+
 const bcryptjs = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const usermodel = require("../models/auth.model");
 
 async function ragister(req, res) {
   try {
@@ -12,7 +13,7 @@ async function ragister(req, res) {
 
     const hashcode = await bcryptjs.hash(password, 10);
 
-    const user = await authmodel.create({
+    const user = await usermodel.create({
       email: email,
       fullname: { firstname, lastname },
       password: hashcode,
@@ -40,7 +41,7 @@ async function login(req, res) {
 
     const { email, password } = req.body;
 
-    const user = await authmodel.findOne({
+    const user = await usermodel.findOne({
       email: email,
     });
 
