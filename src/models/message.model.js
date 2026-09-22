@@ -16,7 +16,7 @@ const messgeschema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ["user_input","user_input"],
+        enum: ["user_input","model_output"],
         default: "user_input"
     }
 

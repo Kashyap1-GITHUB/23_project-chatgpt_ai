@@ -3,8 +3,13 @@ const { Server } = require("socket.io");
 const Cookie = require("cookie");
 const usermodel = require("../models/auth.model");
 const jwt = require("jsonwebtoken");
-const aiganaretar = require("../services/ai.service");
 const messagemodel = require("../models/message.model");
+const {
+    aiganaretar,
+    vectoregaretion
+} = require("../services/ai.service");
+const { creatememory, querymemory } = require("../services/pinecone.service");
+const { nanoid } = require("nanoid");
 
 function initsocketServer(httpServer) {
     const io = new Server(httpServer, { /* options */ });
@@ -48,43 +53,116 @@ function initsocketServer(httpServer) {
         console.log(userId);
 
         socket.on("message_ai", async (payload) => {
+            const vectors = await vectoregaretion(payload.message)
 
-            await messagemodel.create({
+
+            // 1. Search old memories
+            const result = await querymemory({
+                queryvector: vectors,
+                limit: 3,
+                metadata: {
+                    userId: userId.toString(),
+                }
+            });
+
+            // console.log(result);
+
+
+            // 2. Extract memory text
+            // const memories = result.matches
+            //     .map(item => item.metadata?.message)
+            //     .filter(Boolean);
+
+            // console.log("MEMORIES:", memories);
+
+
+            // 3. Save user message
+            const ceatuser = await messagemodel.create({
                 user: userId,
                 chat: payload.chat,
                 content: payload.message,
                 type: "user_input"
-            })
-
-            const data = await messagemodel.find({
-                chat: payload.chat,
-            })
-            const history = data.map((item) => {
-                return {
-                    type: item.type,
-                    content: [
-                        {
-                            type: "text",
-                            text: item.content
-                        }
-                    ]
-                }
             });
-            console.log(history);
+
+
+            // 4. Save user memory
+            await creatememory({
+                vectors: vectors,
+                metadata: {
+                    message: payload.message,
+                    userId: userId.toString(),
+                    chatId: payload.chat.toString(),
+                    type: "user_input"
+                },
+                messageId: ceatuser._id
+                // messageId: nanoid()
+            });
+
+
+            // 5. Get chat history
+            const data = (await messagemodel.find({
+                chat: payload.chat
+            }).sort({ createdAt: 1 }).limit(20).lean());
+
+            const stm = data.map(item => ({
+                type: item.type,
+                content: [
+                    {
+                        type: "text",
+                        text: item.content
+                    }
+                ]
+            }));
+
+            const ltm = result.matches.map(item => ({
+                type: item.metadata.type === "model_output"
+                    ? "model_output"
+                    : "user_input",
+                content: [
+                    {
+                        type: "text",
+                        text: item.metadata.message
+                    }
+                ]
+            }));
 
 
 
-            const airepo = await aiganaretar(payload.message, history)
+            // console.log(ltm[0].content);
 
-            console.log(airepo);
+            const ltm_stm = [...stm, ...ltm]
 
-            await messagemodel.create({
+            // 6. Gemini gets BOTH history + Pinecone memory
+            const airepo = await aiganaretar(ltm_stm);
+            console.log("ai respones :",airepo);
+
+            const respo_vectors = await vectoregaretion(airepo)
+
+
+            // model_message stored in mongoose
+
+            const createdModelMessage = await messagemodel.create({
                 user: userId,
                 chat: payload.chat,
                 content: airepo,
-                type: "user_input"
+                type: "model_output"
             })
-            socket.emit("aireponse", airepo)
+
+
+            // Memory stored in Pinecone
+
+            await creatememory({
+                vectors: respo_vectors,
+                metadata: {
+                    message: airepo,
+                    userId: userId.toString(),
+                    chatId: payload.chat,
+                    type: "model_output"
+                },
+                messageId: createdModelMessage._id,
+            })
+            socket.emit("aireponse", createdModelMessage)
+
         })
 
 

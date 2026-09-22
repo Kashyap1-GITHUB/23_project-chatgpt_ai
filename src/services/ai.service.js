@@ -4,9 +4,9 @@ const ai = new GoogleGenAI({
     apiKey: process.env.AI_KEY
 });
 
-async function aiganaretar(message, history) {
+async function aiganaretar(history) {
 
-    console.log("MESSAGE:", message);
+    // console.log("MESSAGE:", message);
     console.log("HISTORY:", history);
 
 
@@ -14,19 +14,27 @@ async function aiganaretar(message, history) {
         model: "gemini-3.8-flash",
         input: [
             ...history,
-            {
-                type: "user_input",
-                content: [
-                    {
-                        type: "text",
-                        text: message
-                    }
-                ]
-            }],
+        ],
         system_instruction: "always give me answers in one."
     });
+
 
     return interaction.output_text;
 }
 
-module.exports = aiganaretar;   
+async function vectoregaretion(params) {
+
+    const response = await ai.models.embedContent({
+        model: 'gemini-embedding-2',
+        contents: params,
+        config: { outputDimensionality: 768 },
+    });
+    const embeddingLength = response.embeddings[0].values;
+
+    return embeddingLength
+}
+
+module.exports = {
+    aiganaretar,
+    vectoregaretion
+};
