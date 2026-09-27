@@ -5,7 +5,11 @@ const chatschema = new mongoose.Schema({
  user:{
     type:mongoose.Schema.Types.ObjectId,
     ref:"user"
- }
+ },
+ interactionId: {
+    type: String,
+    default: null
+}
 },{
     timestamps:true
 });
