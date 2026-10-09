@@ -9,11 +9,15 @@ const {
     vectoregaretion
 } = require("../services/ai.service");
 const { creatememory, querymemory } = require("../services/pinecone.service");
-const { nanoid } = require("nanoid");
 const chatmodel = require("../models/chat.model");
 
 function initsocketServer(httpServer) {
-    const io = new Server(httpServer, { /* options */ });
+    const io = new Server(httpServer, {
+        cors: {
+            origin: process.env.FRONTEND_URL || "http://localhost:5173",
+            credentials: true
+        }
+    });
 
     io.use(async (socket, next) => {
 

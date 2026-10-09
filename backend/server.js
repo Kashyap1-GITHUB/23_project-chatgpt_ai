@@ -1,8 +1,8 @@
-const connectdb = require("./src/db/connectdb");
 require('dotenv').config()
 const app = require("./src/app");
-const { createServer } = require("http");
 const initsocketServer = require("./src/sockets/chat.server");
+const connectdb = require("./src/db/connectdb");
+const { createServer } = require("http");
 const httpServer = createServer(app);
 
 

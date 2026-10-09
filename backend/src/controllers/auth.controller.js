@@ -30,7 +30,7 @@ async function ragister(req, res) {
       user: user,
     });
   } catch (error) {
-    res.json({
+    res.status(409).json({
       error: error,
     });
   }
@@ -51,7 +51,7 @@ async function login(req, res) {
       });
     }
 
-    const isMatch = bcryptjs.compare(password, user.password);
+    const isMatch = await bcryptjs.compare(password, user.password);
 
     if (!isMatch) {
       return res.status(401).json({
