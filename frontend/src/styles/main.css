@@ -1,4 +1,5 @@
 @import "./theme.css";
+@import "../components/home/chat/chat.css";
 
 * {
     box-sizing: border-box;
@@ -22,6 +23,111 @@ body {
 button,
 input {
     font: inherit;
+}
+
+.chat-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(0 0 0 / 72%);
+}
+
+.chat-dialog {
+    display: grid;
+    gap: 0.75rem;
+    width: min(100%, 26rem);
+    max-height: calc(100dvh - 2rem);
+    padding: 1.25rem;
+    overflow: auto;
+    color: #f5f5f5;
+    background: #202020;
+    border: 1px solid #3d3d3d;
+    border-radius: 0.85rem;
+    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 45%);
+}
+
+.chat-dialog h2 {
+    margin: 0 0 0.15rem;
+    font-size: clamp(1.15rem, 5vw, 1.45rem);
+    line-height: 1.25;
+}
+
+.chat-dialog label {
+    color: #d8d8d8;
+    font-size: 0.9rem;
+}
+
+.chat-dialog input {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.65rem 0.75rem;
+    color: #f5f5f5;
+    background: #111;
+    border: 1px solid #555;
+    border-radius: 0.45rem;
+    outline: none;
+}
+
+.chat-dialog input::placeholder {
+    color: #888;
+}
+
+.chat-dialog input:focus {
+    border-color: #4c8cf0;
+    box-shadow: 0 0 0 0.18rem rgb(76 140 240 / 22%);
+}
+
+.chat-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.chat-dialog-actions button {
+    min-height: 2.5rem;
+    padding: 0.55rem 0.85rem;
+    color: #eee;
+    background: #3b3b3b;
+    border: 1px solid #505050;
+    border-radius: 0.45rem;
+    cursor: pointer;
+}
+
+.chat-dialog-actions button[type="submit"] {
+    color: #fff;
+    background: #3478e5;
+    border-color: #3478e5;
+}
+
+.chat-dialog-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+@media (max-width: 420px) {
+    .chat-dialog-backdrop {
+        padding: 0.75rem;
+    }
+
+    .chat-dialog {
+        width: 100%;
+        padding: 1rem;
+    }
+
+    .chat-dialog-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .chat-dialog-actions button {
+        width: 100%;
+    }
 }
 
 .auth-page {

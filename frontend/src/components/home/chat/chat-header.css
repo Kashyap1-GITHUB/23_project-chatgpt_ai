@@ -1,0 +1,79 @@
+.chat-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex: 0 0 auto;
+  min-height: 3.5rem;
+  padding: 0.55rem 3.5rem;
+}
+.menu-button {
+  position: absolute;
+  left: 0.7rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: #aaa;
+}
+.mode-switch {
+  display: flex;
+  padding: 0.2rem;
+  background: #1b1b1b;
+  border-radius: 2rem;
+}
+.mode-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 5.7rem;
+  padding: 0.48rem 0.9rem;
+  color: #777;
+  background: transparent;
+  border: 0;
+  border-radius: 2rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.mode-switch button.active {
+  color: #fff;
+  background: #292929;
+}
+.mode-switch svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.online-status {
+  position: absolute;
+  right: 1rem;
+}
+.online-status span {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1px solid #bdbdbd;
+  border-radius: 50%;
+}
+
+@media (min-width: 768px) {
+  .chat-header {
+    padding-inline: 2rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .chat-header {
+    min-height: 4rem;
+    padding-inline: 3rem;
+  }
+
+  .mode-switch button {
+    min-width: 5.25rem;
+    padding-inline: 0.7rem;
+  }
+}
