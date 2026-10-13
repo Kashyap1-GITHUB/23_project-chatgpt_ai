@@ -3,12 +3,12 @@ import icons from "./icons";
 const MessageList = ({ messages, isTyping, messagesEndRef }) => (
     <div className="messages-area">
         <div className="message-list">
-            {messages.length === 0 && (
+            {messages ? messages.length === 0 && (
                 <div className="welcome-state">
                     <h1>Ready when you are.</h1>
                 </div>
-            )}
-            {messages.map((message) => (
+            ) : " "}
+            {messages ? messages.map((message) => (
                 <article className={`message-row ${message.role}`} key={message.id}>
                     <div className="message-avatar">{message.role === "assistant" ? icons.sparkle : "JD"}</div>
                     <div className="message-body">
@@ -26,7 +26,7 @@ const MessageList = ({ messages, isTyping, messagesEndRef }) => (
                         )}
                     </div>
                 </article>
-            ))}
+            )) : " "}
             {isTyping && (
                 <article className="message-row assistant">
                     <div className="message-avatar">{icons.sparkle}</div>

@@ -1,16 +1,24 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialChats = [
-    { id: 1, title: "Welcome to your AI assistant", time: "Today", messages: [] },
-    { id: 2, title: "Ideas for a weekend project", time: "Yesterday", messages: [] },
-    { id: 3, title: "Understanding React hooks", time: "Yesterday", messages: [] },
-    { id: 4, title: "Planning a healthy routine", time: "Monday", messages: [] },
-];
+// const initialChats = [
+//     { id: 1, title: "Welcome to your AI assistant", time: "Today", messages: [] },
+//     { id: 2, title: "Ideas for a weekend project", time: "Yesterday", messages: [] },
+//     { id: 3, title: "Understanding React hooks", time: "Yesterday", messages: [] },
+//     { id: 4, title: "Planning a healthy routine", time: "Monday", messages: [] },
+// ];
+
+// const initialState = {
+//     chats: initialChats,
+//     currentChat: initialChats[0],
+//     messages: initialChats[0].messages,
+// };
+
+const initialChats = [];
 
 const initialState = {
     chats: initialChats,
     currentChat: initialChats[0],
-    messages: initialChats[0].messages,
+    messages:null,
 };
 
 const chatSlice = createSlice({

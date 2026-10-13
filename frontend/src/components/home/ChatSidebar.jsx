@@ -34,7 +34,7 @@ const ChatSidebar = ({ chats, currentChatId, isOpen, isCollapsed, onClose, onNew
                 <p className="history-label">Recents</p>
                 <button type="button" aria-label="More recent chats">{icons.more}</button>
             </div>
-            {chats.map((chat) => (
+            {chats ? chats.map((chat) => (
                 <button
                     className={`history-item ${chat.id === currentChatId ? "active" : ""}`}
                     type="button"
@@ -47,7 +47,7 @@ const ChatSidebar = ({ chats, currentChatId, isOpen, isCollapsed, onClose, onNew
                         <small>{chat.time}</small>
                     </span>
                 </button>
-            ))}
+            )) : ""}
         </div>
         <div className="sidebar-footer">
             <div className="avatar">JD</div>
