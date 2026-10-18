@@ -1,6 +1,6 @@
 import icons from "./icons";
 
-const ChatSidebar = ({ chats, currentChatId, isOpen, isCollapsed, onClose, onNewChat, onSelectChat, onToggle }) => (
+const ChatSidebar = ({ chats, currentChatId, isOpen, isCollapsed, onClose, onNewChat, onSelectChat, onToggle }) => (    
     <aside className={`chat-sidebar ${isOpen ? "is-open" : ""}`}>
         <div className="sidebar-header">
             <strong className="brand-name">ChatGPT</strong>
@@ -35,11 +35,10 @@ const ChatSidebar = ({ chats, currentChatId, isOpen, isCollapsed, onClose, onNew
                 <button type="button" aria-label="More recent chats">{icons.more}</button>
             </div>
             {chats ? chats.map((chat) => (
-                <button
-                    className={`history-item ${chat.id === currentChatId ? "active" : ""}`}
+                <button className={`history-item ${chat._id === currentChatId ? "active" : ""}`}
                     type="button"
-                    key={chat.id}
-                    onClick={() => onSelectChat(chat.id)}
+                    key={chat._id}
+                    onClick={() => onSelectChat(chat._id)}
                 >
                     <span className="history-icon">{icons.chat}</span>
                     <span className="history-copy">

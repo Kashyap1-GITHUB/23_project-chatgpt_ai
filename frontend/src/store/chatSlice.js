@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, nanoid } from '@reduxjs/toolkit';
 
 // const initialChats = [
 //     { id: 1, title: "Welcome to your AI assistant", time: "Today", messages: [] },
@@ -13,12 +13,12 @@ import { createSlice } from "@reduxjs/toolkit";
 //     messages: initialChats[0].messages,
 // };
 
-const initialChats = [];
+// const initialChats = [];
 
 const initialState = {
-    chats: initialChats,
-    currentChat: initialChats[0],
-    messages:null,
+    chats: [],
+    currentChat: null,
+    messages: [],
 };
 
 const chatSlice = createSlice({
@@ -26,50 +26,64 @@ const chatSlice = createSlice({
     initialState,
     reducers: {
         createChat: (state, action) => {
-            const chat = {
-                id: Date.now(),
-                title: action.payload,
-                time: "Now",
-                messages: [],
-            };
+            const { _id, title, messages = [] } = action.payload;
+            const newChat = { _id, title: title || "New Chat", time: "now", messages };
+            state.chats.unshift(newChat);
+            state.activeChatid = _id;
 
-            state.chats.unshift(chat);
-            state.currentChat = chat;
-            state.messages = [];
+            // state.chats = [chat, ...(state.chats || [])];
+            state.currentChat = newChat;
+            state.messages = newChat.messages;
+        },
+        getChats: (state, action) => {
+            state.chats = (action.payload || []).map((chat) => ({
+                ...chat,
+                messages: chat.messages || []
+            }));
+            state.currentChat = state.chats[0] || null;
+            state.messages = state.currentChat?.messages || [];
         },
         selectChat: (state, action) => {
-            const chat = state.chats.find((item) => item.id === action.payload);
+            const chat = (state.chats || []).find((item) => item._id === action.payload);
             if (!chat) return;
 
             state.currentChat = chat;
             state.messages = chat.messages;
         },
-        addMessage: (state, action) => {
-            const message = action.payload;
-
-            if (state.currentChat) {
-                const chat = state.chats.find((item) => item.id === state.currentChat.id);
-                if (chat) {
-                    chat.messages.push(message);
+        addMessage: {
+            reducer(state, action) {
+                const { chatId, message } = action.payload;
+                const chat = state.chats.find(c => c._id === chatId);
+                if (!chat) return;
+                chat.messages ||= [];
+                if (chat.messages.length === 0 && message.role === "user") {
+                    chat.title = message.content.slice(0, 40) + (message.content.length > 40 ? '…' : '');
+                }
+                chat.messages.push(message);
+                if (state.currentChat?._id === chatId) {
                     state.currentChat = chat;
                     state.messages = chat.messages;
-                    return;
                 }
-            }
+            },
+            prepare(chatId, content) {
+                const message = typeof content === "object"
+                    ? content
+                    : { id: nanoid(), role: "user", content, ts: Date.now() };
 
-            state.messages.push(message);
+                return { payload: { chatId, message } };
+            }
         },
         renameCurrentChat: (state, action) => {
             if (!state.currentChat) return;
 
-            const chat = state.chats.find((item) => item.id === state.currentChat.id);
+            const chat = (state.chats || []).find((item) => item._id === state.currentChat._id);
             if (chat) {
                 chat.title = action.payload;
                 state.currentChat = chat;
-            }
+            }   
         },
     },
 });
 
-export const { addMessage, createChat, renameCurrentChat, selectChat } = chatSlice.actions;
+export const { addMessage, createChat, renameCurrentChat, selectChat, getChats } = chatSlice.actions;
 export default chatSlice.reducer;

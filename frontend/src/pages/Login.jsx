@@ -18,7 +18,7 @@ const Login = () => {
 
         console.log("Form submitted:", formData)
         try {
-            const response = await api.post("/login", formData);
+            const response = await api.post("auth/login", formData);
             console.log("Response:", response.data);
             navigate("/");
         } catch (error) {

@@ -17,7 +17,7 @@ const Register = () => {
 
     const onSubmit = async ({ email, firstName, lastName, password }) => {
         try {
-            const response = await api.post("/ragister", {
+            const response = await api.post("auth/ragister", {
                 email,
                 password,
                 fullname: {

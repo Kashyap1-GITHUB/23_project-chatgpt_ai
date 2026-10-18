@@ -4,14 +4,18 @@ import ChatHeader from "../components/home/ChatHeader";
 import ChatSidebar from "../components/home/ChatSidebar";
 import MessageComposer from "../components/home/MessageComposer";
 import MessageList from "../components/home/MessageList";
-import { addMessage, createChat, selectChat } from "../store/chatSlice";
+import { addMessage, createChat, getChats, selectChat } from "../store/chatSlice";
+import api from "../api/Axios";
+import { nanoid } from "nanoid";
+// import { nanoid } from "nanoid";
+
 
 const getTime = () =>
     new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(new Date());
 
 const Home = () => {
     const dispatch = useDispatch();
-    const { chats, currentChat, messages } = useSelector((state) => state.chat);
+    const { chats, currentChat, messages, } = useSelector((state) => state.chat);
     const [input, setInput] = useState("");
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -25,24 +29,48 @@ const Home = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isTyping]);
 
+
     useEffect(() => () => {
         if (responseTimeoutRef.current) {
             window.clearTimeout(responseTimeoutRef.current);
         }
     }, []);
 
-    const submitMessage = (event) => {
+    useEffect(() => {
+        const loadChats = async () => {
+            try {
+                const response = await api.get("getChats");
+                dispatch(getChats(response.data.chats.reverse() || []));
+            } catch (error) {
+                console.error("Failed to load chats:", error);
+            }
+        };
+
+        loadChats();
+    }, [dispatch]);
+
+    const submitMessage = async (event) => {
         event.preventDefault();
         const content = input.trim();
         if (!content || isTyping || !currentChat) return;
 
-        dispatch(addMessage({ id: Date.now(), role: "user", content, time: getTime() }));
+        dispatch(addMessage(currentChat._id, {
+            id:nanoid(),
+            role: "user",
+            content,
+            time: getTime()
+        }));
         setInput("");
         setIsTyping(true);
 
+        // Clear any existing timeout
+        if (responseTimeoutRef.current) {
+            window.clearTimeout(responseTimeoutRef.current);
+        }
+
         responseTimeoutRef.current = window.setTimeout(() => {
-            dispatch(addMessage({
-                id: Date.now(),
+            dispatch(addMessage(currentChat._id, {
+                id: nanoid(),
                 role: "assistant",
                 content: "Thanks for your message! I’m ready to help. Connect your AI service here to receive a personalized response.",
                 time: getTime(),
@@ -52,22 +80,35 @@ const Home = () => {
         }, 700);
     };
 
+    const closeNamingChat = () => {
+        setIsNamingChat(false);
+        setNewChatTitle("");
+    };
+
     const startNewChat = () => {
         setNewChatTitle("");
         setIsNamingChat(true);
     };
 
-    const createNamedChat = (event) => {
+    const createNamedChat = async (event) => {
         event.preventDefault();
         const title = newChatTitle.trim();
+
         if (!title) return;
+
+        try {
+            const response = await api.post("chat", { title });
+            dispatch(createChat(response.data.createtitle));
+        } catch (error) {
+            console.error("Failed to create chat:", error);
+            return;
+        }
 
         if (responseTimeoutRef.current) {
             window.clearTimeout(responseTimeoutRef.current);
             responseTimeoutRef.current = null;
         }
 
-        dispatch(createChat(title));
         setIsNamingChat(false);
         setNewChatTitle("");
         setInput("");
@@ -95,12 +136,14 @@ const Home = () => {
 
         setIsSidebarOpen((current) => !current);
     };
+    // console.log(currentChat?._id);
+    
 
     return (
         <main className={`chat-page ${isSidebarCollapsed ? "sidebar-collapsed" : ""}`}>
             <ChatSidebar
                 chats={chats}
-                currentChatId={currentChat?.id}
+                currentChatId={currentChat?._id}
                 isOpen={isSidebarOpen}
                 isCollapsed={isSidebarCollapsed}
                 onClose={() => setIsSidebarOpen(false)}
@@ -143,10 +186,7 @@ const Home = () => {
                         <div className="chat-dialog-actions">
                             <button
                                 type="button"
-                                onClick={() => {
-                                    setIsNamingChat(false);
-                                    setNewChatTitle("");
-                                }}
+                                onClick={closeNamingChat}
                             >
                                 Cancel
                             </button>
@@ -159,6 +199,5 @@ const Home = () => {
             )}
         </main>
     );
-};
-
+}
 export default Home;

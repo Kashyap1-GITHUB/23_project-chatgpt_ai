@@ -33,6 +33,22 @@ async function chat(req, res) {
 
 }
 
+async function getChats(req, res) {
+    try {
+        const chats = await chatmodel.find();
+        res.status(200).json({
+            message: "Resources retrieved",
+            chats: chats
+        });
+    } catch (error) {
+        return res.status(409).json({
+            message: "Request conflicts with current resource state",
+            error: error.message,
+        });
+    }
+}
+
 module.exports = {
-    chat
+    chat,
+    getChats
 }

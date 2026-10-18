@@ -25,7 +25,7 @@ function initsocketServer(httpServer) {
             socket.handshake.headers?.cookie || ""
         );
 
-        // console.log("Cookies:", cookies.token);
+        console.log("Cookies:", cookies.token);
 
         const token = cookies.token;
 
