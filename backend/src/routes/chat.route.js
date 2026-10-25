@@ -6,6 +6,8 @@ const chatroute = express.Router();
 
 chatroute.post('/chat',middleware.authuser,create.chat)
 chatroute.get('/getChats',middleware.authuser,create.getChats)
+chatroute.get('/message/getChathistory/:chatId',middleware.authuser,create.getChathistory)
+
 
 
 module.exports = chatroute

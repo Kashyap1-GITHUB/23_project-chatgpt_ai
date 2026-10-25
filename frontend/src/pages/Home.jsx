@@ -4,14 +4,15 @@ import ChatHeader from "../components/home/ChatHeader";
 import ChatSidebar from "../components/home/ChatSidebar";
 import MessageComposer from "../components/home/MessageComposer";
 import MessageList from "../components/home/MessageList";
-import { addMessage, createChat, getChats, selectChat } from "../store/chatSlice";
+import { addMessage, createChat, getChats, selectChat, setMessages } from "../store/chatSlice";
 import api from "../api/Axios";
 import { nanoid } from "nanoid";
+import socket from "../socket/socket";
 // import { nanoid } from "nanoid";
 
 
-const getTime = () =>
-    new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+const getTime = (date = new Date()) =>
+    new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(date);
 
 const Home = () => {
     const dispatch = useDispatch();
@@ -23,18 +24,12 @@ const Home = () => {
     const [isNamingChat, setIsNamingChat] = useState(false);
     const [newChatTitle, setNewChatTitle] = useState("");
     const messagesEndRef = useRef(null);
-    const responseTimeoutRef = useRef(null);
+    const pendingChatIdRef = useRef(null);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isTyping]);
 
-
-    useEffect(() => () => {
-        if (responseTimeoutRef.current) {
-            window.clearTimeout(responseTimeoutRef.current);
-        }
-    }, []);
 
     useEffect(() => {
         const loadChats = async () => {
@@ -46,7 +41,40 @@ const Home = () => {
             }
         };
 
+
+        
         loadChats();
+
+        socket.connect();
+
+        socket.on("connect", () => {
+            console.log("Connected:", socket.id);
+        });
+        socket.on("disconnect", () => {
+        });
+
+        const handleAiResponse = (data) => {
+            const chatId = pendingChatIdRef.current;
+            if (!chatId) return;
+
+            dispatch(addMessage(chatId, {
+                id: nanoid(),
+                role: "assistant",
+                content: data.text,
+                time: getTime(),
+            }));
+            pendingChatIdRef.current = null;
+            setIsTyping(false);
+        };
+
+        socket.on("ai_response", handleAiResponse);
+
+        return () => {
+            socket.off("connect");
+            socket.off("disconnect");
+            socket.off("ai_response", handleAiResponse);
+            socket.disconnect();
+        };
     }, [dispatch]);
 
     const submitMessage = async (event) => {
@@ -54,31 +82,24 @@ const Home = () => {
         const content = input.trim();
         if (!content || isTyping || !currentChat) return;
 
-        dispatch(addMessage(currentChat._id, {
-            id:nanoid(),
+        const chatId = currentChat._id;
+        const message = {
+            chat: chatId,
+            message: content
+        };
+
+        socket.emit("message_ai", message);
+
+        dispatch(addMessage(chatId, {
+            id: nanoid(),
             role: "user",
             content,
             time: getTime()
         }));
         setInput("");
         setIsTyping(true);
-
-        // Clear any existing timeout
-        if (responseTimeoutRef.current) {
-            window.clearTimeout(responseTimeoutRef.current);
-        }
-
-        responseTimeoutRef.current = window.setTimeout(() => {
-            dispatch(addMessage(currentChat._id, {
-                id: nanoid(),
-                role: "assistant",
-                content: "Thanks for your message! I’m ready to help. Connect your AI service here to receive a personalized response.",
-                time: getTime(),
-            }));
-            responseTimeoutRef.current = null;
-            setIsTyping(false);
-        }, 700);
-    };
+        pendingChatIdRef.current = chatId;
+    }
 
     const closeNamingChat = () => {
         setIsNamingChat(false);
@@ -104,11 +125,6 @@ const Home = () => {
             return;
         }
 
-        if (responseTimeoutRef.current) {
-            window.clearTimeout(responseTimeoutRef.current);
-            responseTimeoutRef.current = null;
-        }
-
         setIsNamingChat(false);
         setNewChatTitle("");
         setInput("");
@@ -116,13 +132,27 @@ const Home = () => {
         setIsSidebarOpen(false);
     };
 
-    const openChat = (chatId) => {
-        if (responseTimeoutRef.current) {
-            window.clearTimeout(responseTimeoutRef.current);
-            responseTimeoutRef.current = null;
-        }
-
+    const openChat = async (chatId) => {
+     
+        
+      
         dispatch(selectChat(chatId));
+          try {
+          let rep = await api.get(`message/getChathistory/${chatId}`)
+        //   console.log("Chat history retrieved:", rep.data.chatHistory);
+            dispatch(setMessages({
+                chatId,
+                messages: rep.data.chatHistory.map((msg) => ({
+                    id: msg._id,
+                    role: msg.type === "user_input" ? "user" : "assistant",
+                    content: msg.content,
+                    time: msg.createdAt ? getTime(new Date(msg.createdAt)) : getTime()
+                }))
+            }));
+        } catch (error) {
+            console.error("Failed to fetch chat history:", error);
+            return; 
+        }
         setInput("");
         setIsTyping(false);
         setIsSidebarOpen(false);
@@ -137,7 +167,7 @@ const Home = () => {
         setIsSidebarOpen((current) => !current);
     };
     // console.log(currentChat?._id);
-    
+
 
     return (
         <main className={`chat-page ${isSidebarCollapsed ? "sidebar-collapsed" : ""}`}>

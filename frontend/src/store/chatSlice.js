@@ -50,6 +50,17 @@ const chatSlice = createSlice({
             state.currentChat = chat;
             state.messages = chat.messages;
         },
+        setMessages: (state, action) => {
+            const { chatId, messages } = action.payload;
+            const chat = state.chats.find((item) => item._id === chatId);
+            if (!chat) return;
+
+            chat.messages = Array.isArray(messages) ? messages : [];
+            if (state.currentChat?._id === chatId) {
+                state.currentChat = chat;
+                state.messages = chat.messages;
+            }
+        },
         addMessage: {
             reducer(state, action) {
                 const { chatId, message } = action.payload;
@@ -85,5 +96,12 @@ const chatSlice = createSlice({
     },
 });
 
-export const { addMessage, createChat, renameCurrentChat, selectChat, getChats } = chatSlice.actions;
+export const {
+    addMessage,
+    createChat,
+    renameCurrentChat,
+    selectChat,
+    getChats,
+    setMessages
+} = chatSlice.actions;
 export default chatSlice.reducer;

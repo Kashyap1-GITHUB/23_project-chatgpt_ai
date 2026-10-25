@@ -14,9 +14,10 @@ const chatmodel = require("../models/chat.model");
 function initsocketServer(httpServer) {
     const io = new Server(httpServer, {
         cors: {
-            origin: process.env.FRONTEND_URL || "http://localhost:5173",
-            credentials: true
-        }
+            origin: "http://localhost:5173",
+            methods: ["GET", "POST"],
+            credentials: true,
+        },
     });
 
     io.use(async (socket, next) => {
@@ -55,7 +56,7 @@ function initsocketServer(httpServer) {
         console.log("connected successfully")
 
         const userId = socket.userId
-        console.log(userId);
+        // console.log(userId);
 
         socket.on("message_ai", async (payload) => {
 
@@ -112,7 +113,7 @@ function initsocketServer(httpServer) {
                 })
                 .join("\n");
 
-            console.log("recentConversation :", recentConversation);
+            // console.log("recentConversation :", recentConversation);
 
             const oldMemories = queryresult.matches.map(item => {
                 const role =
@@ -141,33 +142,33 @@ function initsocketServer(httpServer) {
             })
 
             const prompt = `
-Relevant memories from previous conversations:
-
-${oldMemories || "No relevant memories."}
-
-
-Recent conversation from application memory:
-
-${recentConversation}
-
-
-User's latest message:
-${payload.message}
-
-Answer the user naturally in Hinglish.
+        Relevant memories from previous conversations:
+        
+        ${oldMemories || "No relevant memories."}
+        
+        
+        Recent conversation from application memory:
+        
+        ${recentConversation}
+        
+        
+        User's latest message:
+        ${payload.message}
+        
+        Answer the user naturally in Hinglish.
 `;
 
-            console.log(
-                "PROMPT:",
-                prompt
-            );
+            // console.log(
+            //     "PROMPT:",
+            //     prompt
+            // );
 
             const chatData = await chatmodel.findOne({
                 _id: payload.chat,
                 user: userId
             });
-            console.log("chatData", chatData);
-            
+            // console.log("chatData", chatData);
+
 
             if (!chatData) {
                 return socket.emit("ai_error", {
@@ -188,17 +189,18 @@ Answer the user naturally in Hinglish.
 
             await chatData.save();
 
-            console.log(
-                "AI RESPONSE:",
-                airepo
-            );
+            // console.log(
+            //     "AI RESPONSE:",
+            //     airepo
+            // );
 
-            socket.emit("ai_reponse", airepo)
+            socket.emit("ai_response", airepo)
 
 
             const [respo_vectors, createdModelMessage] = await Promise.all([
                 // vectors create
-                vectoregaretion(airepo),
+                vectoregaretion(airepo.text),
+
 
                 // model_output stored in mongoose
 
@@ -211,6 +213,9 @@ Answer the user naturally in Hinglish.
 
             ])
 
+
+            // console.log(createdModelMessage);
+            
             // Memory stored in Pinecone
 
             await creatememory({

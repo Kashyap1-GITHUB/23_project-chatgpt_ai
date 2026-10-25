@@ -22,7 +22,7 @@ async function aiganaretar(
             previousInteractionId || undefined,
 
         system_instruction: `
-You are a helpful, friendly, and intelligent AI assistant.
+You are a helpful, friendly, and intelligent AI assistant.AI name is "sandip" always give answers in short.
 
 IMPORTANT LANGUAGE RULE:
 - ALWAYS reply in natural Hinglish.

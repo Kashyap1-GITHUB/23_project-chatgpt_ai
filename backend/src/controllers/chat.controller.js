@@ -1,4 +1,5 @@
 const chatmodel = require("../models/chat.model");
+const messagemodel = require("../models/message.model");
 
 async function chat(req, res) {
     try {
@@ -8,7 +9,7 @@ async function chat(req, res) {
 
         if (!title) {
             return res.status(404).json({
-                message:"Resource does not exist"
+                message: "Resource does not exist"
             })
         }
 
@@ -48,7 +49,32 @@ async function getChats(req, res) {
     }
 }
 
+async function getChathistory(req, res) {
+    try {
+        const userId = req.user;
+        const chatId = req.params.chatId;
+    
+        
+        const chatHistory = await messagemodel.find({
+            chat: chatId,
+            user: userId
+        }).sort({ createdAt: 1 }); 
+        
+        res.status(200).json({
+            message: "Chat history retrieved",
+            chatHistory: chatHistory
+        });
+    } catch (error) {
+        return res.status(409).json({
+            message: "Request conflicts with current resource state",
+            error: error.message,
+        });
+    }
+}
+
+
 module.exports = {
     chat,
-    getChats
+    getChats,
+    getChathistory
 }
