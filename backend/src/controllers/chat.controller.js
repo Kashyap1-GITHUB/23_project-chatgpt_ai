@@ -53,8 +53,7 @@ async function getChathistory(req, res) {
     try {
         const userId = req.user;
         const chatId = req.params.chatId;
-    
-        
+
         const chatHistory = await messagemodel.find({
             chat: chatId,
             user: userId
