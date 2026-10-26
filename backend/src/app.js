@@ -20,9 +20,10 @@ app.use(express.static(path.join(__dirname, '../frontend/dist')));
 app.use("/api/auth", authroute);
 app.use("/api", chatroute);
 
-app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
+app.get('/{*splat}', (req, res) => {
+    res.sendFile(
+        path.join(__dirname, '../frontend/dist/index.html')
+    );
 });
-
 
 module.exports = app;
