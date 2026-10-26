@@ -3,6 +3,16 @@ const bcryptjs = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const usermodel = require("../models/auth.model");
 
+const isProduction =
+  process.env.NODE_ENV === "production" ||
+  process.env.FRONTEND_URL?.startsWith("https://");
+
+const authCookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+};
+
 async function ragister(req, res) {
   try {
     const {
@@ -23,7 +33,7 @@ async function ragister(req, res) {
 
     console.log(token);
 
-    res.cookie("token", token);
+    res.cookie("token", token, authCookieOptions);
 
     res.status(201).json({
       message: "user created successfully",
@@ -61,7 +71,7 @@ async function login(req, res) {
 
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
 
-    res.cookie("token", token);
+    res.cookie("token", token, authCookieOptions);
 
     res.status(200).json({
       message: "login succesfully",

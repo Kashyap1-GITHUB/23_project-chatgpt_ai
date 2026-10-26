@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import ChatHeader from "../components/home/ChatHeader";
 import ChatSidebar from "../components/home/ChatSidebar";
 import MessageComposer from "../components/home/MessageComposer";
@@ -191,6 +192,14 @@ const Home = () => {
             )}
             <section className="chat-content">
                 <ChatHeader onOpenSidebar={toggleSidebar} />
+                <nav className="auth-actions" aria-label="Account navigation">
+                    <Link className="auth-button auth-button-secondary" to="/login">
+                        Login
+                    </Link>
+                    <Link className="auth-button auth-button-primary" to="/register">
+                        Register
+                    </Link>
+                </nav>
                 <MessageList messages={messages} isTyping={isTyping} messagesEndRef={messagesEndRef} />
                 <MessageComposer
                     input={input}
