@@ -14,16 +14,16 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, '../public')));
+// app.use(express.static(path.join(__dirname, '../public')));
 
 
 app.use("/api/auth", authroute);
 app.use("/api", chatroute);
 
-app.get('/{*splat}', (req, res) => {
-    res.sendFile(
-        path.join(__dirname, '../public/index.html')
-    );
-});
+// app.get('/{*splat}', (req, res) => {
+//     res.sendFile(
+//         path.join(__dirname, '../public/index.html')
+//     );
+// });
 
 module.exports = app;
