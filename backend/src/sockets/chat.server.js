@@ -14,7 +14,7 @@ const chatmodel = require("../models/chat.model");
 function initsocketServer(httpServer) {
     const io = new Server(httpServer, {
         cors: {
-            origin: "http://localhost:5173",
+            origin: process.env.FRONTEND_URL || "http://localhost:5173",
             methods: ["GET", "POST"],
             credentials: true,
         },
@@ -59,9 +59,14 @@ function initsocketServer(httpServer) {
         // console.log(userId);
 
         socket.on("message_ai", async (payload) => {
+            try {
+                if (!payload?.chat || !payload?.message?.trim()) {
+                    return socket.emit("ai_error", {
+                        message: "A chat and message are required"
+                    });
+                }
 
-
-            const [vectors, ceatuser_msg] = await Promise.all([
+                const [vectors, ceatuser_msg] = await Promise.all([
                 // vectors create
 
                 vectoregaretion(payload.message),
@@ -74,10 +79,10 @@ function initsocketServer(httpServer) {
                     content: payload.message,
                     type: "user_input"
                 })
-            ]);
+                ]);
 
 
-            const [queryresult, stm] = await Promise.all([
+                const [queryresult, stm] = await Promise.all([
                 // Search old memories paincone
                 querymemory({
                     queryvector: vectors,
@@ -97,7 +102,7 @@ function initsocketServer(httpServer) {
 
 
 
-            ]);
+                ]);
 
             const reverseStm = stm.reverse();
 
@@ -194,7 +199,7 @@ function initsocketServer(httpServer) {
             //     airepo
             // );
 
-            socket.emit("ai_response", airepo)
+                socket.emit("ai_response", airepo)
 
 
             const [respo_vectors, createdModelMessage] = await Promise.all([
@@ -218,17 +223,22 @@ function initsocketServer(httpServer) {
             
             // Memory stored in Pinecone
 
-            await creatememory({
-                vectors: respo_vectors,
-                metadata: {
-                    message: airepo.text,
-                    userId: userId.toString(),
-                    chatId: payload.chat,
-                    type: "model_output"
-                },
-                messageId: createdModelMessage._id,
-            })
-
+                await creatememory({
+                    vectors: respo_vectors,
+                    metadata: {
+                        message: airepo.text,
+                        userId: userId.toString(),
+                        chatId: payload.chat,
+                        type: "model_output"
+                    },
+                    messageId: createdModelMessage._id,
+                })
+            } catch (error) {
+                console.error("AI message failed:", error);
+                socket.emit("ai_error", {
+                    message: "Unable to generate an AI response"
+                });
+            }
 
         })
 

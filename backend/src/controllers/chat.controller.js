@@ -36,7 +36,7 @@ async function chat(req, res) {
 
 async function getChats(req, res) {
     try {
-        const chats = await chatmodel.find();
+        const chats = await chatmodel.find({ user: req.userId });
         res.status(200).json({
             message: "Resources retrieved",
             chats: chats
@@ -51,7 +51,7 @@ async function getChats(req, res) {
 
 async function getChathistory(req, res) {
     try {
-        const userId = req.user;
+        const userId = req.userId;
         const chatId = req.params.chatId;
 
         const chatHistory = await messagemodel.find({

@@ -1,10 +1,13 @@
 import axios from "axios";
 
+const apiBaseUrl = import.meta.env.VITE_API_URL
+    || (import.meta.env.DEV ? "https://two3-project-chatgpt-ai.onrender.com/api/" : `${window.location.origin}/api`);
+
 const api = axios.create({
-    baseURL: "https://two3-project-chatgpt-ai.onrender.com/api/",
-    timeout: 5000,
+    baseURL: apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`,
+    timeout: 15000,
     withCredentials: true,
-})
+});
 
 
 api.interceptors.request.use(
@@ -16,7 +19,7 @@ api.interceptors.request.use(
         return Promise.reject(error);
     }
 
-)
+);
 api.interceptors.response.use(
     (config) => {
         // console.log("reponse sent:", config);
@@ -26,7 +29,7 @@ api.interceptors.response.use(
         return Promise.reject(error);
     }
 
-)
+);
 
 
 export default api;

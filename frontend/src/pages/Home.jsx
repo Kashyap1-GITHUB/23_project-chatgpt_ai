@@ -24,6 +24,7 @@ const Home = () => {
     const [isTyping, setIsTyping] = useState(false);
     const [isNamingChat, setIsNamingChat] = useState(false);
     const [newChatTitle, setNewChatTitle] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
     const messagesEndRef = useRef(null);
     const pendingChatIdRef = useRef(null);
 
@@ -36,7 +37,10 @@ const Home = () => {
         const loadChats = async () => {
             try {
                 const response = await api.get("getChats");
-                dispatch(getChats(response.data.chats.reverse() || []));
+                const loadedChats = Array.isArray(response.data?.chats)
+                    ? [...response.data.chats].reverse()
+                    : [];
+                dispatch(getChats(loadedChats));
             } catch (error) {
                 console.error("Failed to load chats:", error);
             }
@@ -53,6 +57,14 @@ const Home = () => {
         });
         socket.on("disconnect", () => {
         });
+        socket.on("connect_error", (error) => {
+            console.error("Socket connection failed:", error.message);
+            setIsTyping(false);
+            if (pendingChatIdRef.current) {
+                pendingChatIdRef.current = null;
+                setErrorMessage("Unable to connect to the AI service. Please log in and try again.");
+            }
+        });
 
         const handleAiResponse = (data) => {
             const chatId = pendingChatIdRef.current;
@@ -61,19 +73,29 @@ const Home = () => {
             dispatch(addMessage(chatId, {
                 id: nanoid(),
                 role: "assistant",
-                content: data.text,
+                content: data?.text || "I couldn't generate a response.",
                 time: getTime(),
             }));
             pendingChatIdRef.current = null;
             setIsTyping(false);
+            setErrorMessage("");
+        };
+        const handleAiError = (error) => {
+            console.error("AI request failed:", error.message);
+            pendingChatIdRef.current = null;
+            setIsTyping(false);
+            setErrorMessage(error.message || "The AI could not answer right now. Please try again.");
         };
 
         socket.on("ai_response", handleAiResponse);
+        socket.on("ai_error", handleAiError);
 
         return () => {
             socket.off("connect");
             socket.off("disconnect");
+            socket.off("connect_error");
             socket.off("ai_response", handleAiResponse);
+            socket.off("ai_error", handleAiError);
             socket.disconnect();
         };
     }, [dispatch]);
@@ -81,15 +103,31 @@ const Home = () => {
     const submitMessage = async (event) => {
         event.preventDefault();
         const content = input.trim();
-        if (!content || isTyping || !currentChat) return;
+        if (!content || isTyping) return;
 
-        const chatId = currentChat._id;
+        setErrorMessage("");
+        let chatId = currentChat?._id;
+
+        if (!chatId) {
+            try {
+                const response = await api.post("chat", { title: content.slice(0, 40) });
+                const newChat = response.data?.createtitle;
+                if (!newChat?._id) {
+                    throw new Error("The new chat could not be created.");
+                }
+                dispatch(createChat(newChat));
+                chatId = newChat._id;
+            } catch (error) {
+                console.error("Failed to create chat:", error);
+                setErrorMessage("Start a new chat after signing in to send a message.");
+                return;
+            }
+        }
+
         const message = {
             chat: chatId,
             message: content
         };
-
-        socket.emit("message_ai", message);
 
         dispatch(addMessage(chatId, {
             id: nanoid(),
@@ -100,6 +138,7 @@ const Home = () => {
         setInput("");
         setIsTyping(true);
         pendingChatIdRef.current = chatId;
+        socket.emit("message_ai", message);
     }
 
     const closeNamingChat = () => {
@@ -200,6 +239,12 @@ const Home = () => {
                         Register
                     </Link>
                 </nav>
+                {errorMessage && (
+                    <div className="chat-error" role="alert">
+                        {errorMessage}
+                        <button type="button" onClick={() => setErrorMessage("")} aria-label="Dismiss error">×</button>
+                    </div>
+                )}
                 <MessageList messages={messages} isTyping={isTyping} messagesEndRef={messagesEndRef} />
                 <MessageComposer
                     input={input}
