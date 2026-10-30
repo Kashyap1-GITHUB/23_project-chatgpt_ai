@@ -60,10 +60,10 @@ const Home = () => {
         socket.on("connect_error", (error) => {
             console.error("Socket connection failed:", error.message);
             setIsTyping(false);
-            if (pendingChatIdRef.current) {
-                pendingChatIdRef.current = null;
-                setErrorMessage("Unable to connect to the AI service. Please log in and try again.");
-            }
+            pendingChatIdRef.current = null;
+            setErrorMessage(error.message === "Authentication required"
+                ? "Please log in before sending messages."
+                : "Unable to connect to the AI service. Please try again.");
         });
 
         const handleAiResponse = (data) => {
@@ -129,6 +129,11 @@ const Home = () => {
             message: content
         };
 
+        if (!socket.connected) {
+            setErrorMessage("The AI service is not connected. Please refresh and try again.");
+            return;
+        }
+
         dispatch(addMessage(chatId, {
             id: nanoid(),
             role: "user",
@@ -136,8 +141,8 @@ const Home = () => {
             time: getTime()
         }));
         setInput("");
-        setIsTyping(true);
         pendingChatIdRef.current = chatId;
+        setIsTyping(true);
         socket.emit("message_ai", message);
     }
 
