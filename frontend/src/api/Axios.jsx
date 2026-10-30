@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const apiBaseUrl = import.meta.env.VITE_API_URL
-    || (import.meta.env.DEV ? "http://localhost:3000/api" : `${window.location.origin}/api`);
+    || (import.meta.env.DEV ? "https://normal-ai.onrender.com/api" : `${window.location.origin}/api`);
     
 
 const api = axios.create({
