@@ -212,12 +212,40 @@ input {
 }
 
 .auth-card {
+    position: relative;
     width: min(100%, 30rem);
     padding: clamp(1.25rem, 5vw, 2.25rem);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
+}
+
+.auth-close-button {
+    position: absolute;
+    top: clamp(1.25rem, 5vw, 2.25rem);
+    right: clamp(1.25rem, 5vw, 2.25rem);
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    padding: 0;
+    color: var(--color-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.auth-close-button:hover {
+    color: var(--color-text);
+}
+
+.auth-close-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 .auth-card h1 {

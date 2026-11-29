@@ -30,6 +30,14 @@ const Login = () => {
     return (
         <main className="auth-page">
             <section className="auth-card" aria-labelledby="login-title">
+                <button
+                    className="auth-close-button"
+                    type="button"
+                    onClick={() => navigate("/")}
+                    aria-label="Close login"
+                >
+                    ×
+                </button>
                 <h1 id="login-title">Login</h1>
                 <p>Sign in to continue to your account.</p>
                 <form className="auth-form" onSubmit={handleSubmit(onSubmit)}>

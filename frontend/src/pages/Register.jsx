@@ -36,6 +36,14 @@ const Register = () => {
     return (
         <main className="auth-page">
             <section className="auth-card" aria-labelledby="register-title">
+                <button
+                    className="auth-close-button"
+                    type="button"
+                    onClick={() => navigate("/")}
+                    aria-label="Close registration"
+                >
+                    ×
+                </button>
                 <h1 id="register-title">Create your account</h1>
                 <p>Enter your details to get started.</p>
                 <form className="auth-form" onSubmit={handleSubmit(onSubmit)}>
