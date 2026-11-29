@@ -1,9 +1,12 @@
 .chat-sidebar {
+  --color-sidebar-muted: #888;
+  --color-sidebar-hover: #202020;
+
   position: fixed;
   z-index: 20;
   inset: 0 auto 0 0;
   display: flex;
-  width: min(22rem, 88vw);
+  width: min(22rem, calc(100vw - 1rem));
   padding: 0.7rem 0.55rem 0.85rem;
   overflow: hidden;
   flex-direction: column;
@@ -75,9 +78,20 @@
   cursor: pointer;
 }
 .sidebar-close {
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
   margin-left: auto;
   color: var(--color-sidebar-muted);
   font-size: 1.5rem;
+}
+.sidebar-close:hover {
+  color: #fff;
+  background: #202020;
+}
+.sidebar-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .new-chat-button {
   display: flex;
